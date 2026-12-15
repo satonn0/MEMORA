@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Ricordi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%9E%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#1c1c1e;--surface:#2c2c2e;--text:#f5f5f7;--muted:#98989f;--line:rgba(255,255,255,.14);--glass:rgba(44,44,46,.72);color-scheme:dark}
+@media (prefers-color-scheme: light){:root{--bg:#f2f2f7;--surface:#e5e5ea;--text:#1c1c1e;--muted:#6e6e73;--line:rgba(0,0,0,.14);--glass:rgba(242,242,247,.78);color-scheme:light}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--text);outline-offset:3px;border-radius:12px}
+.bar{position:fixed;top:0;left:0;right:0;z-index:5;padding:calc(18px + env(safe-area-inset-top,0px)) clamp(20px,5vw,72px) 12px;font-weight:600;font-size:20px;color:#fff;pointer-events:none}
+.hero{position:relative;min-height:78vh;display:flex;align-items:flex-end;padding:0 clamp(20px,5vw,72px) 56px;background-size:cover;background-position:center;isolation:isolate}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 4%,transparent 60%),linear-gradient(to right,rgba(0,0,0,.45),transparent 60%);z-index:-1}
+.hero h1{font-size:clamp(40px,7vw,88px);font-weight:700;letter-spacing:-.03em;line-height:1;margin:0 0 14px;max-width:14ch;color:#fff}
+.hero p{margin:0 0 26px;color:rgba(255,255,255,.8);font-size:clamp(15px,1.6vw,19px);max-width:46ch;line-height:1.45}
+.hero .meta{font-size:15px;color:rgba(255,255,255,.7);margin-bottom:12px}
+.btn{border:0;border-radius:999px;padding:13px 26px;background:#fff;color:#1c1c1e;font-weight:600;font-size:16px;cursor:pointer;transition:transform .2s}
+.btn:hover{transform:scale(1.04)}
+.shelf{padding:8px 0 28px}
+.shelf h2{font-size:24px;font-weight:700;letter-spacing:-.01em;margin:0 clamp(20px,5vw,72px) 14px}
+.row{display:flex;gap:22px;overflow-x:auto;padding:14px clamp(20px,5vw,72px) 30px;scroll-snap-type:x proximity;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.card{flex:0 0 clamp(250px,26vw,380px);aspect-ratio:16/10;border:0;padding:0;border-radius:18px;position:relative;overflow:hidden;cursor:pointer;scroll-snap-align:start;background-size:cover;background-position:center;text-align:left;color:#fff;
+  transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(var(--s,1));transition:transform .25s ease,box-shadow .25s ease;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.card:hover,.card:focus-visible{--s:1.06;box-shadow:0 28px 50px rgba(0,0,0,.45)}
+.card::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.62),transparent 55%)}
+.card::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.28),transparent 55%);opacity:0;transition:opacity .25s}
+.card:hover::after{opacity:1}
+.card span{position:absolute;left:16px;right:16px;bottom:14px;z-index:1;font-weight:600;font-size:18px;letter-spacing:-.01em}
+.card small{display:block;font-weight:400;font-size:13px;opacity:.75;margin-top:2px}
+.play{position:absolute;top:12px;right:12px;z-index:1;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.28);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-style:normal;font-size:13px;color:#fff}
+.ov{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.55);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px)}
+.ov.open{display:flex;animation:in .28s ease}
+@keyframes in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.sheet{width:min(880px,100%);max-height:90vh;overflow:auto;background:var(--glass);border:1px solid var(--line);border-radius:28px;backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px)}
+.art{aspect-ratio:16/8;background-size:cover;background-position:center}
+iframe.art{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.body{padding:26px 32px 32px}
+.sheet h3{font-size:34px;letter-spacing:-.02em;margin:0 0 6px}
+.sheet .meta{color:var(--muted);margin-bottom:16px}
+.sheet p{line-height:1.6;font-size:17px;margin:0 0 22px;max-width:60ch;white-space:pre-wrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.chip{padding:7px 14px;border-radius:999px;background:var(--surface);font-size:14px}
+.sheet .btn{background:var(--text);color:var(--bg)}
+@media (prefers-reduced-motion:reduce){.card,.btn{transition:none}.ov.open{animation:none}}
+</style>
+</head>
+<body>
+<div class="bar"><span>Ricordi</span></div>
+<header class="hero" id="hero"></header>
+<main id="shelves"></main>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+
+<script>
+/* ============================================================
+   I TUOI RICORDI: modifica solo questa lista.
+   Per ogni ricordo copia un blocco { ... } e cambia i valori.
+
+   title    titolo
+   date     data, formato AAAA-MM-GG
+   shelf    raccolta (i ricordi con lo stesso nome stanno sulla stessa riga)
+   friends  chi c’era
+   note     la storia del ricordo
+   video    (facoltativo) link o ID di un video YouTube "non in elenco"
+   photo    (facoltativo) percorso di una foto, es. "foto/polignano.jpg"
+            Se manca, si usa la miniatura del video, o i colori in h.
+   h        due numeri da 0 a 360: i colori della locandina senza foto
+   ============================================================ */
+var MEMORIES=[
+ {title:"Weekend a Polignano",date:"2026-07-18",shelf:"Viaggi",friends:["Marta","Luca","Giulia"],note:"Tuffi dalle rocce, focaccia a colazione e il tramonto che nessuno voleva lasciare.",h:[200,250]},
+ {title:"Interrail, prima tappa",date:"2026-06-02",shelf:"Viaggi",friends:["Luca","Sara"],note:"Il treno delle 6:40, un panino diviso in tre e la città che si sveglia dal finestrino.",h:[160,210]},
+ {title:"Capodanno in montagna",date:"2026-01-01",shelf:"Viaggi",friends:["Marta","Giulia","Paolo"],note:"Neve alta, camino acceso e il conto alla rovescia fatto con le pentole.",h:[215,265]},
+ {title:"Cena da Giulia",date:"2026-11-21",shelf:"Serate",friends:["Giulia","Paolo","Sara"],note:"Dieci persone, una tavola da sei. Nessuno si è lamentato.",h:[20,350]},
+ {title:"Karaoke fino alle 3",date:"2026-10-09",shelf:"Serate",friends:["Luca","Marta"],note:"La canzone che abbiamo cantato quattro volte di fila.",h:[290,330]},
+ {title:"Film all’aperto",date:"2026-08-14",shelf:"Serate",friends:["Sara","Paolo","Luca"],note:"Coperte, zanzare e un finale che ci ha fatto applaudire.",h:[240,280]},
+ {title:"I 30 di Marta",date:"2026-03-12",shelf:"Compleanni",friends:["Tutti"],note:"La sorpresa è riuscita a metà, ma la torta è finita in dieci minuti.",h:[330,20]},
+ {title:"Il compleanno di Luca",date:"2026-05-05",shelf:"Compleanni",friends:["Marta","Giulia"],note:"Regalo collettivo, biglietto lunghissimo, abbraccio finale.",h:[30,60]}
+ /* Esempio con video e foto:
+ ,{title:"Tuffi a Torre Guaceto",date:"2026-08-02",shelf:"Estate",friends:["Marta","Luca"],note:"Il video del salto.",video:"https://youtu.be/XXXXXXXXXXX",photo:"foto/torre-guaceto.jpg"}
+ */
+];
+
+function ytId(v){
+  if(!v)return "";
+  var m=String(v).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+  if(m)return m[1];
+  return /^[A-Za-z0-9_-]{11}$/.test(v)?v:"";
+}
+MEMORIES.forEach(function(m,i){m.id="m"+i;m.yt=ytId(m.video);});
+
+function cssUrl(u){return "url(\""+String(u).replace(/["\\()\s]/g,function(c){return encodeURIComponent(c);})+"\")";}
+function art(m){
+  if(m.photo)return "background-image:"+cssUrl(m.photo);
+  if(m.yt)return "background-image:"+cssUrl("https://img.youtube.com/vi/"+m.yt+"/hqdefault.jpg");
+  var a=(m.h||[200,250])[0],b=(m.h||[200,250])[1];
+  return "background-image:radial-gradient(circle at 25% 20%,hsl("+a+" 75% 62%),transparent 60%),linear-gradient(135deg,hsl("+a+" 60% 38%),hsl("+b+" 60% 22%))";
+}
+function fmt(d){try{return new Date(d+"T12:00:00").toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"});}catch(e){return d;}}
+function esc(t){var d=document.createElement("div");d.textContent=t==null?"":t;return d.innerHTML;}
+
+function render(){
+  var list=MEMORIES.slice().sort(function(a,b){return a.date<b.date?1:-1;});
+  var f=list[0],hero=document.getElementById("hero");
+  hero.setAttribute("style",art(f));
+  hero.innerHTML='<div><div class="meta">'+esc(fmt(f.date))+' · '+esc(f.shelf)+'</div><h1>'+esc(f.title)+'</h1><p>'+esc(f.note)+'</p><button class="btn" data-open="'+f.id+'">Apri ricordo</button></div>';
+  var shelves={},order=[];
+  list.forEach(function(m){if(!shelves[m.shelf]){shelves[m.shelf]=[];order.push(m.shelf);}shelves[m.shelf].push(m);});
+  document.getElementById("shelves").innerHTML=order.map(function(n){
+    return '<section class="shelf"><h2>'+esc(n)+'</h2><div class="row">'+shelves[n].map(function(m){
+      return '<button class="card" data-open="'+m.id+'" style="'+art(m)+'">'+(m.yt?'<i class="play">▶</i>':'')+'<span>'+esc(m.title)+'<small>'+esc(fmt(m.date))+'</small></span></button>';
+    }).join("")+'</div></section>';
+  }).join("");
+}
+
+var ov=document.getElementById("ov"),sheet=document.getElementById("sheet"),last=null;
+function close(){ov.classList.remove("open");sheet.innerHTML="";if(last&&last.focus)last.focus();}
+function openMem(id){
+  var m=MEMORIES.filter(function(x){return x.id===id;})[0];if(!m)return;
+  var top=m.yt?'<iframe class="art" src="https://www.youtube-nocookie.com/embed/'+m.yt+'?rel=0" title="'+esc(m.title)+'" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>':'<div class="art" style="'+art(m)+'"></div>';
+  sheet.innerHTML=top+'<div class="body"><h3>'+esc(m.title)+'</h3><div class="meta">'+esc(fmt(m.date))+' · '+esc(m.shelf)+'</div><p>'+esc(m.note)+'</p><div class="chips">'+(m.friends||[]).map(function(x){return '<span class="chip">'+esc(x)+'</span>';}).join("")+'</div><button class="btn" data-close>Chiudi</button></div>';
+  last=document.activeElement;ov.classList.add("open");sheet.querySelector("button").focus();
+}
+document.addEventListener("click",function(e){
+  var t=e.target.closest("[data-open],[data-close]");
+  if(t){if(t.dataset.open)openMem(t.dataset.open);else close();return;}
+  if(e.target===ov)close();
+});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+  document.addEventListener("pointermove",function(e){
+    var c=e.target.closest&&e.target.closest(".card");if(!c)return;
+    var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    c.style.setProperty("--ry",((x-.5)*10)+"deg");c.style.setProperty("--rx",((.5-y)*8)+"deg");
+    c.style.setProperty("--mx",(x*100)+"%");c.style.setProperty("--my",(y*100)+"%");
+  });
+  document.addEventListener("pointerout",function(e){var c=e.target.closest&&e.target.closest(".card");if(c){c.style.setProperty("--rx","0deg");c.style.setProperty("--ry","0deg");}});
+}
+render();
+</script>
+</body>
+</html>
